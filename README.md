@@ -1,5 +1,28 @@
 # Little Dia
 
+> [!NOTE]
+> This is a fork of [austindick/little-dia](https://github.com/austindick/little-dia) by Austin Dick, who made Little Dia.
+> It is v1.3.1 plus two changes:
+>
+> - The helper file is also written to Chrome's folder when Chrome isn't installed. Dia 1.61.0 was seen reading it there,
+>   and the extension couldn't connect without it.
+> - Dia Spaces can be named differently from the browser profiles behind them (`spaceProfiles`, below).
+>
+> **Not tested end to end in Dia.** The automated tests pass and the app builds, but this version hasn't been installed
+> and used with Dia yet.
+>
+> **Limits of `spaceProfiles`:**
+>
+> - It is set by hand, and nothing checks it. List every Space: with one left out, a link can open with another
+>   profile's logins.
+> - When several Spaces share a profile, the buttons name and open the alphabetically first one, even if Dia is showing
+>   another.
+> - Once it's set, *Copy Diagnostics* shows Space names instead of profile names.
+>
+> There are no releases here. Clone it and run `scripts/build-app.sh --install`, which replaces the original app if you
+> have it. The `curl` install command below and *Check for Updates…* both get the original app, without these changes.
+> To uninstall, run `bash install.sh --uninstall` from your clone, so the file in Chrome's folder goes too.
+
 Little Arc for [Dia](https://www.diabrowser.com). Click a link in Slack, Mail, Notes or any other app, and it opens in a
 small Dia window **on the macOS desktop you're already on**, instead of pulling you over to wherever Dia's main window
 lives. You stay signed in, because it really is Dia.
