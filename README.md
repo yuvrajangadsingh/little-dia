@@ -53,6 +53,12 @@ Reopen it any time from the menu bar: *Setup…*.
     the little window's own profile, the page moves as it is, keeping your scroll position and anything you've typed;
     into another profile it reopens, since profiles don't share logins. The **⌄** next to it offers your other
     profiles. (Knowing the main window's profile needs Little Dia to be allowed to control Dia; macOS asks once.)
+- If your Dia Spaces are named differently from the browser profiles behind them, tell Little Dia which is which. Look
+  up the profile names first, on the *Profiles* line of *Copy Diagnostics* (afterwards it shows Space names). Then list
+  **every** Space with its profile, even one named the same, and reopen Little Dia:
+  `defaults write com.austindick.littledia spaceProfiles -dict "Home" "Profile A" "Office" "Profile B"`.
+  With a Space left out, links can open with another profile's logins. When several Spaces share a profile, the buttons
+  use the alphabetically first of them.
 - Links inside a little window that would open a new tab open another little window instead.
 - **⌘R** reloads a little window; **⌘⇧R** reloads it without the cache.
 - **⌃⇧⌘N** (or *New Little Window…* in the menu) opens a box for a web address or a search, then opens it in a little

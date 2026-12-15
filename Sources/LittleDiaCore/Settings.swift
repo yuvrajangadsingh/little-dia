@@ -23,6 +23,7 @@ public final class UserDefaultsSettings: LittleSettings {
         static let lastUpdateCheck = "lastUpdateCheck"
         static let closesInactive = "closeInactiveLittleWindows"
         static let inactiveCloseSecondsOverride = "inactiveCloseSecondsOverride"
+        static let spaceProfiles = "spaceProfiles"
     }
 
     private let defaults: UserDefaults
@@ -66,6 +67,12 @@ public final class UserDefaultsSettings: LittleSettings {
     /// (`defaults write`).
     public var inactiveCloseSecondsOverride: TimeInterval? {
         (defaults.object(forKey: Key.inactiveCloseSecondsOverride) as? Double).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// Which browser profile each Dia Space runs on, for Spaces named differently from their profile. Set only by hand
+    /// (`defaults write`).
+    public var spaces: SpaceNames {
+        SpaceNames(defaults.dictionary(forKey: Key.spaceProfiles) as? [String: String] ?? [:])
     }
 
     public var browser: BrowserAdapter {

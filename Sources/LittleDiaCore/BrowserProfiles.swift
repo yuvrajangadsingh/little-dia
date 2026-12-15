@@ -29,8 +29,9 @@ public struct BrowserProfiles: Equatable, Sendable {
 
     /// Reads profile names from Chromium's `Local State`, and finds the extension's profiles by its ID in each
     /// profile's preferences.
-    public static func load(userDataDirectory: URL, extensionID: String = ExtensionIdentity.chromiumID) -> BrowserProfiles? {
-        guard let names = names(userDataDirectory: userDataDirectory) else { return nil }
+    public static func load(userDataDirectory: URL, extensionID: String = ExtensionIdentity.chromiumID,
+                            spaces: SpaceNames = SpaceNames()) -> BrowserProfiles? {
+        guard let names = names(userDataDirectory: userDataDirectory, spaces: spaces) else { return nil }
         let needle = Data(extensionID.utf8)
         let hasExtension: (String) -> Bool = { folder in
             ["Preferences", "Secure Preferences"].contains { file in
@@ -46,8 +47,9 @@ public struct BrowserProfiles: Equatable, Sendable {
     /// The name of the profile whose extension storage holds `token` (the extension writes it there with
     /// `chrome.storage.local`, which Chromium keeps as plain text in the profile's folder).
     public static func profile(holdingToken token: String, userDataDirectory: URL,
-                               extensionID: String = ExtensionIdentity.chromiumID) -> String? {
-        guard let names = names(userDataDirectory: userDataDirectory), !token.isEmpty else { return nil }
+                               extensionID: String = ExtensionIdentity.chromiumID,
+                               spaces: SpaceNames = SpaceNames()) -> String? {
+        guard let names = names(userDataDirectory: userDataDirectory, spaces: spaces), !token.isEmpty else { return nil }
         let needle = Data(token.utf8)
         let files = FileManager.default
         for (folder, name) in names {
@@ -59,12 +61,35 @@ public struct BrowserProfiles: Equatable, Sendable {
         return nil
     }
 
-    /// Profile names by folder, from Chromium's `Local State`.
-    private static func names(userDataDirectory: URL) -> [String: String]? {
+    /// Profile names by folder, from Chromium's `Local State`, as the Spaces Dia shows them as.
+    private static func names(userDataDirectory: URL, spaces: SpaceNames) -> [String: String]? {
         guard let data = try? Data(contentsOf: userDataDirectory.appendingPathComponent("Local State")),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let cache = (json["profile"] as? [String: Any])?["info_cache"] as? [String: Any] else { return nil }
-        return cache.compactMapValues { ($0 as? [String: Any])?["name"] as? String }
+        return cache.compactMapValues { ($0 as? [String: Any])?["name"] as? String }.mapValues(spaces.space(ofProfile:))
+    }
+}
+
+/// Dia shows and scripts Spaces, while its files name the browser profiles behind them (where the logins are). The two
+/// can be named differently, and several Spaces can share a profile. The app uses Space names throughout, so the
+/// buttons read like Dia and scripting gets names it knows.
+public struct SpaceNames: Equatable, Sendable {
+    /// Browser profile name by Space name: every Space, or none when they're named like their profiles. With only some
+    /// listed, two profiles can end up with the same name.
+    public var profiles: [String: String]
+
+    public init(_ profiles: [String: String] = [:]) {
+        self.profiles = profiles
+    }
+
+    /// The Space that stands for `profile`: the alphabetically first, when several share it.
+    public func space(ofProfile profile: String) -> String {
+        profiles.filter { $0.value == profile }.keys.min() ?? profile
+    }
+
+    /// The Space that stands for the profile `space` runs on.
+    public func loginSpace(showing space: String) -> String {
+        profiles[space].map(self.space(ofProfile:)) ?? space
     }
 }
 

@@ -476,7 +476,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             logger.notice("connection \(connection): the extension didn't say which profile it's in")
             return
         }
-        let profile = BrowserProfiles.profile(holdingToken: token, userDataDirectory: userData)
+        let profile = BrowserProfiles.profile(holdingToken: token, userDataDirectory: userData, spaces: settings.spaces)
         connectionProfiles[connection] = profile
         logger.notice("connection \(connection): extension in \(profile ?? "an unknown profile", privacy: .public)")
     }
@@ -582,7 +582,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             let answer = await runAppleScript(DiaScript.activeProfileName, logFailure: false)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            let name = answer?.isEmpty == false ? answer : nil
+            let name = answer.flatMap { $0.isEmpty ? nil : settings.spaces.loginSpace(showing: $0) }
             askingMainWindowProfile = false
             if name != mainWindowProfile {
                 logger.notice("main window profile: \(name ?? "unknown (Dia didn't answer)", privacy: .public)")
@@ -596,7 +596,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func loadProfiles() -> BrowserProfiles? {
         let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return settings.browser.userDataDirectory.flatMap {
-            BrowserProfiles.load(userDataDirectory: applicationSupport.appendingPathComponent($0))
+            BrowserProfiles.load(userDataDirectory: applicationSupport.appendingPathComponent($0), spaces: settings.spaces)
         }
     }
 
