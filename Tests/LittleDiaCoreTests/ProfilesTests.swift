@@ -109,3 +109,23 @@ private func storeToken(_ token: String, in folder: String, of dir: URL) throws 
     #expect(script.contains(#"{URL:"chrome://extensions"}"#))
     #expect(DiaScript.openTab(url: #"https://a.b/"x""#).contains(#"{URL:"https://a.b/\"x\""}"#))
 }
+
+@Test func spacesNamedDifferentlyFromTheirProfilesUseSpaceNames() throws {
+    let dir = try makeUserData(profiles: ["Default": "Profile A", "Profile 2": "Profile B"], extensionIn: ["Default", "Profile 2"])
+    defer { try? FileManager.default.removeItem(at: dir) }
+    try storeToken("token-b", in: "Profile 2", of: dir)
+    let spaces = SpaceNames(["Home": "Profile A", "Reading": "Profile A", "Office": "Profile B"])
+    let profiles = try #require(BrowserProfiles.load(userDataDirectory: dir, spaces: spaces))
+    #expect(profiles.all == ["Home", "Office"])
+    #expect(BrowserProfiles.profile(holdingToken: "token-b", userDataDirectory: dir, spaces: spaces) == "Office")
+    let connections = [1: "Office", 2: "Home"]
+    // "Reading" shares Home's profile, so it uses Home's extension and logins.
+    for (space, expected) in ["Office": 1, "Home": 2, "Reading": 2] {
+        let shown = spaces.loginSpace(showing: space)
+        #expect(ProfileRouting.connection(for: shown, ready: [1, 2], profileOf: connections) == expected)
+        #expect(profiles.destination(showing: shown, littleWindowIn: "Home") == shown)
+    }
+    // Not listed: the name is used as it is.
+    #expect(spaces.loginSpace(showing: "Side") == "Side")
+    #expect(spaces.space(ofProfile: "Profile C") == "Profile C")
+}

@@ -112,3 +112,15 @@ import Testing
     defaults.set(120.0, forKey: "inactiveCloseSecondsOverride")
     #expect(UserDefaultsSettings(defaults: defaults).inactiveCloseSecondsOverride == 120)
 }
+
+@MainActor
+@Test func spaceProfilesComeFromDefaultsAndDefaultToNone() throws {
+    let suite = "littledia-tests-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let settings = UserDefaultsSettings(defaults: defaults)
+    #expect(settings.spaces == SpaceNames())
+    defaults.set(["Home": "Profile A"], forKey: "spaceProfiles")
+    #expect(settings.spaces.loginSpace(showing: "Home") == "Home")
+    #expect(settings.spaces.space(ofProfile: "Profile A") == "Home")
+}
